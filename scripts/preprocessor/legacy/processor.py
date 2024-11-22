@@ -11,6 +11,8 @@ from modules.safe import Extra
 from modules import devices
 from annotator.util import HWC3
 from scripts.logging import logger
+from annotator.openpose import OpenposeDetector
+from annotator.clipvision import ClipVisionDetector
 
 
 def torch_handler(module: str, name: str):
@@ -242,7 +244,7 @@ def unload_leres():
 
 class OpenposeModel(object):
     def __init__(self) -> None:
-        self.model_openpose = None
+        self.model_openpose = OpenposeDetector()
 
     def run_model(
             self,
@@ -268,7 +270,6 @@ class OpenposeModel(object):
         img, remove_pad = resize_image_with_pad(img, res)
 
         if self.model_openpose is None:
-            from annotator.openpose import OpenposeDetector
             self.model_openpose = OpenposeDetector()
 
         return remove_pad(self.model_openpose(
@@ -363,7 +364,7 @@ def unload_pidinet():
 
 clip_encoder = {
     'clip_g': None,
-    'clip_h': None,
+    'clip_h': ClipVisionDetector('clip_h', False),
     'clip_vitl': None,
 }
 
@@ -371,7 +372,6 @@ clip_encoder = {
 def clip(img, res=512, config='clip_vitl', low_vram=False, **kwargs):
     global clip_encoder
     if clip_encoder[config] is None:
-        from annotator.clipvision import ClipVisionDetector
         if low_vram:
             logger.info("Loading CLIP model on CPU.")
         clip_encoder[config] = ClipVisionDetector(config, low_vram)
